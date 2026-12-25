@@ -94,10 +94,12 @@ describe('OctoFit API contract', () => {
     const monaResponse = await request(app).get('/api/workouts/suggestions/mona%40example.com');
     expect(monaResponse.status).toBe(200);
     expect(monaResponse.body.suggestions[0]).toMatchObject({ title: 'Intervals', focus: 'endurance', reason: expect.stringMatching(/run|endurance|activity/i) });
+    expect(monaResponse.body.suggestions.every(({ focus }: { focus: string }) => focus === 'endurance')).toBe(true);
 
     const hubotResponse = await request(app).get('/api/workouts/suggestions/hubot%40example.com');
     expect(hubotResponse.status).toBe(200);
     expect(hubotResponse.body.suggestions[0]).toMatchObject({ title: 'Strength Circuit', focus: 'strength', reason: expect.stringMatching(/strength|activity/i) });
+    expect(hubotResponse.body.suggestions.every(({ focus }: { focus: string }) => focus === 'strength')).toBe(true);
 
     const unknownResponse = await request(app).get('/api/workouts/suggestions/nobody%40example.com');
     expect(unknownResponse.status).toBeGreaterThanOrEqual(400);

@@ -127,16 +127,19 @@ export async function suggestWorkouts(userEmail: string) {
   const recentMatch = recentFocus !== undefined
     && workouts.some((workout) => workout.focus.trim().toLowerCase() === recentFocus);
   const preferredFocus = goalMatch ? goal : recentMatch ? recentFocus : undefined;
-  const reason = preferredFocus === goal
-    ? recentActivity
-      ? `Supports your ${goal} goal and recent ${recentActivity.type} activity.`
-      : `Supports your ${goal} goal.`
-    : recentActivity
-      ? `Recommended based on your recent ${recentActivity.type} activity.`
-      : `Recommended based on your ${goal} goal.`;
+  const relevantWorkouts = preferredFocus
+    ? workouts.filter((workout) => workout.focus.trim().toLowerCase() === preferredFocus)
+    : workouts;
 
-  return workouts
-    .map((workout) => ({ workout, matches: workout.focus.trim().toLowerCase() === preferredFocus }))
-    .sort((left, right) => Number(right.matches) - Number(left.matches))
-    .map(({ workout }) => ({ ...workout, reason }));
+  return relevantWorkouts.map((workout) => {
+    const focus = workout.focus.trim().toLowerCase();
+    const reason = focus === goal
+      ? recentActivity && recentFocus === goal
+        ? `Supports your ${goal} goal and recent ${recentActivity.type} activity.`
+        : `Supports your ${goal} goal.`
+      : recentActivity && focus === recentFocus
+        ? `Recommended based on your recent ${recentActivity.type} activity.`
+        : `Alternative workout for your ${goal} goal.`;
+    return { ...workout, reason };
+  });
 }
